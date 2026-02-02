@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>中1 学年末テスト対策</title>
+    <style>
+        :root {
+            /* 明るく元気なカラーパレット */
+            --primary-color: #ff7f50; /* 元気なコーラルオレンジ */
+            --bg-color: #fff9e6;      /* 優しいクリームイエロー */
+            --card-bg: #ffffff;
+            --text-color: #4a4a4a;
+            --accent-color: #ffca28;
+        }
+        body {
+            font-family: "M PLUS Rounded 1c", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#ffeaa7 2px, transparent 2px); /* 水玉模様 */
+            background-size: 20px 20px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-color);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 600px;
+            height: 100vh;
+            max-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(255, 159, 67, 0.2);
+        }
+        
+        @media (min-width: 601px) {
+            .container {
+                height: auto;
+                min-height: 600px;
+                border-radius: 25px; /* 角丸を強く */
+                margin: 20px;
+                max-height: 90vh;
+                border: 4px solid #fff;
+            }
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+            box-sizing: border-box;
+            width: 100%;
+        }
+        .active { display: flex; animation: bounceIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        @keyframes bounceIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* タイトル画面 */
+        .header-area { text-align: center; margin-bottom: 15px; background: #fff; padding: 10px; border-radius: 15px; }
+        h1 { font-size: 26px; margin: 5px 0; color: #ff6b6b; text-shadow: 2px 2px 0px #ffeaa7; }
+        .subtitle { font-size: 14px; color: #888; margin-bottom: 10px; font-weight: bold; }
+
+        /* 科目ボタンリスト */
+        .subject-list { flex: 1; overflow-y: auto; padding-bottom: 20px; }
+        
+        .subject-card {
+            background: #fff;
+            border: 2px solid #f0f0f0;
+            border-radius: 18px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 0px rgba(0,0,0,0.05); /* ポップな影 */
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+            position: relative;
+            overflow: hidden;
+        }
+        .subject-card:active { transform: translateY(2px); box-shadow: 0 2px 0px rgba(0,0,0,0.05); }
+        
+        .subject-name { font-size: 19px; font-weight: bold; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; color: #555; }
+        
+        .badge { 
+            font-size: 11px; padding: 4px 10px; border-radius: 20px; color: white; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+        }
+        
+        /* プログレスバー */
+        .progress-bg { height: 10px; background: #f1f2f6; border-radius: 5px; overflow: hidden; margin-top: 5px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1); }
+        .progress-fill { height: 100%; width: 0%; transition: width 0.6s cubic-bezier(0.4, 2.5, 0.5, 0.8); border-radius: 5px; }
+        .progress-text { font-size: 12px; color: #aaa; text-align: right; margin-top: 4px; font-weight: bold; }
+
+        /* 科目カラー（少し明るめ） */
+        .theme-kokugo .progress-fill { background: #ff6b81; } /* ピンク */
+        .theme-math .progress-fill { background: #48dbfb; }   /* 水色 */
+        .theme-english .progress-fill { background: #feca57; } /* イエロー */
+        .theme-science .progress-fill { background: #1dd1a1; } /* グリーン */
+        .theme-social .progress-fill { background: #a29bfe; }  /* パープル */
+
+        .theme-kokugo .badge { background: #ff6b81; }
+        .theme-math .badge { background: #48dbfb; }
+        .theme-english .badge { background: #feca57; color: #555; }
+        .theme-science .badge { background: #1dd1a1; }
+        .theme-social .badge { background: #a29bfe; }
+
+        /* クイズ画面 */
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-weight: bold; color: #888; background: white; padding: 10px; border-radius: 10px;}
+        .timer-bar { height: 8px; background: #dfe6e9; border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
+        .timer-fill { height: 100%; background: var(--primary-color); width: 100%; transition: width 1s linear; }
+        
+        .question-box {
+            background: #fff;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+            color: #444;
+        }
+
+        .options-grid { display: grid; gap: 15px; flex: 1; align-content: start; }
+        .option-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #666;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.1s;
+            box-shadow: 0 4px 0 #eee;
+        }
+        .option-btn:active { transform: translateY(4px); box-shadow: none; }
+        
+        .correct { background-color: #d1f7c4 !important; border-color: #2ecc71 !important; color: #009432 !important; box-shadow: 0 4px 0 #b8e994 !important;}
+        .wrong { background-color: #ffd3d3 !important; border-color: #ff6b6b !important; color: #c0392b !important; box-shadow: 0 4px 0 #ffcccc !important;}
+
+        /* 解説画面 */
+        .explanation-content { flex: 1; overflow-y: auto; margin-bottom: 15px; }
+        .result-mark { font-size: 32px; font-weight: bold; display: block; margin-bottom: 10px; text-align: center; }
+        .exp-box { background: #fff; padding: 20px; border-radius: 15px; line-height: 1.7; border: 2px dashed #ccc; }
+        .next-btn {
+            width: 100%; padding: 18px; font-size: 20px; border: none; border-radius: 50px;
+            background: var(--primary-color); color: white; font-weight: bold; cursor: pointer;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.15); transition: transform 0.1s;
+        }
+        .next-btn:active { transform: translateY(5px); box-shadow: none; }
+
+        /* 結果画面 */
+        .result-score { font-size: 70px; font-weight: bold; color: var(--primary-color); margin: 20px 0; text-shadow: 3px 3px 0 #eee; }
+        .result-msg { font-size: 20px; color: #555; margin-bottom: 30px; font-weight: bold; }
+        
+        /* レベルアップモーダル */
+        #milestone-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.95); z-index: 100;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            color: #333; text-align: center; padding: 20px; box-sizing: border-box;
+        }
+        
+        .milestone-icon { font-size: 80px; margin-bottom: 20px; animation: spin 1s infinite alternate; }
+        @keyframes spin { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+        
+        .milestone-title { font-size: 32px; font-weight: bold; margin-bottom: 10px; color: #f39c12; }
+        .milestone-btn {
+            background: #f39c12;
+            color: #fff; border: none; padding: 15px 50px; font-size: 20px; font-weight: bold;
+            border-radius: 50px; cursor: pointer; box-shadow: 0 5px 0 #d35400;
+        }
+        .milestone-btn:active { transform: translateY(5px); box-shadow: none; }
+
+        /* フィードバック（○×） */
+        #feedback {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 140px; font-weight: bold; pointer-events: none; opacity: 0;
+            z-index: 20; text-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .reset-btn {
+            display: block; margin: 30px auto 0; background: #eee; border: none; padding: 10px 20px; border-radius: 20px;
+            color: #888; font-size: 12px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="home-screen" class="screen active">
+        <div class="header-area">
+            <h1>中1 学年末テスト対策</h1>
+            <div class="subtitle">✨ 5教科 50問マスター ✨</div>
+        </div>
+
+        <div class="subject-list">
+            <div class="subject-card theme-kokugo" onclick="startQuiz('kokugo')">
+                <div class="subject-name">国語 <span class="badge">シジュウカラ/蓬莱</span></div>
+                <div class="progress-bg"><div id="prog-kokugo" class="progress-fill"></div></div>
+                <div class="progress-text">クリア: <span id="text-kokugo">0/50</span></div>
+            </div>
+            
+            <div class="subject-card theme-math" onclick="startQuiz('math')">
+                <div class="subject-name">数学 <span class="badge">平面・空間図形</span></div>
+                <div class="progress-bg"><div id="prog-math" class="progress-fill"></div></div>
+                <div class="progress-text">クリア: <span id="text-math">0/50</span></div>
+            </div>
+
+            <div class="subject-card theme-english" onclick="startQuiz('english')">
+                <div class="subject-name">英語 <span class="badge">Unit 8-10 過去形</span></div>
+                <div class="progress-bg"><div id="prog-english" class="progress-fill"></div></div>
+                <div class="progress-text">クリア: <span id="text-english">0/50</span></div>
+            </div>
+
+            <div class="subject-card theme-science" onclick="startQuiz('science')">
+                <div class="subject-name">理科 <span class="badge">力/地震/火山</span></div>
+                <div class="progress-bg"><div id="prog-science" class="progress-fill"></div></div>
+                <div class="progress-text">クリア: <span id="text-science">0/50</span></div>
+            </div>
+
+            <div class="subject-card theme-social" onclick="startQuiz('social')">
+                <div class="subject-name">社会 <span class="badge">室町/世界の諸地域</span></div>
+                <div class="progress-bg"><div id="prog-social" class="progress-fill"></div></div>
+                <div class="progress-text">クリア: <span id="text-social">0/50</span></div>
+            </div>
+
+            <button class="reset-btn" onclick="resetProgress()">最初からやり直す</button>
+        </div>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="quiz-header">
+            <span id="subject-label">科目</span>
+            <span id="question-count">1 / 5</span>
+        </div>
+        <div class="timer-bar"><div id="timer-fill" class="timer-fill"></div></div>
+        
+        <div class="question-box" id="question-text">
+            問題文
+        </div>
+        
+        <div class="options-grid" id="options-container"></div>
+        <div id="feedback"></div>
+    </div>
+
+    <div id="explanation-screen" class="screen">
+        <div class="explanation-content">
+            <span id="result-mark" class="result-mark">正解！</span>
+            <div class="exp-box">
+                <div style="font-size:14px; color:#888; font-weight:bold;">答え</div>
+                <div id="correct-answer-text" style="font-size:22px; font-weight:bold; color:#333; margin-bottom:20px;"></div>
+                
+                <div style="font-size:14px; color:#888; font-weight:bold;">解説</div>
+                <div id="explanation-text" style="font-size:16px;"></div>
+            </div>
+        </div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">次へ GO!</button>
+    </div>
+
+    <div id="result-screen" class="screen" style="text-align:center; justify-content:center;">
+        <h2 style="color:#888;">今回のスコア</h2>
+        <div id="final-score" class="result-score">5 / 5</div>
+        <div id="score-message" class="result-msg"></div>
+        
+        <div style="background:white; padding:15px; border-radius:15px; margin-bottom:20px; box-shadow:0 4px 0 #eee;">
+            <div style="font-size:14px; color:#888;">今までの合計クリア数</div>
+            <span id="total-mastered-count" style="font-weight:bold; font-size:24px; color:#333;"></span> / 50問
+        </div>
+
+        <button class="next-btn" onclick="goHome()">メニューに戻る</button>
+    </div>
+
+    <div id="milestone-overlay">
+        <div class="milestone-icon">🎊</div>
+        <div class="milestone-title">LEVEL UP!</div>
+        <div class="milestone-text">
+            すごい！<br>
+            <span id="milestone-subject" style="font-weight:bold; font-size:20px;"></span>の<br>
+            <span id="milestone-number" style="font-size:40px; font-weight:bold; color:#ff7f50;">10</span>問をクリアしたよ！
+        </div>
+        <button class="milestone-btn" onclick="closeMilestone()">やったね！</button>
+    </div>
+
+</div>
+
+<script>
+    /* ============================================================
+       【重要】ここに中1用の5教科データを貼り付けます
+       ` ` の中身を、さきほど作ったCSVにすべて書き換えてください
+       ============================================================ */
+
+    const dataKokugo = `
+question,correct_answer,wrong_1,wrong_2,wrong_3,explanation
+"question,correct_answer,wrong_1,wrong_2,wrong_3,explanation
+"説明文『言葉をもつ鳥、シジュウカラ』の筆者は誰か。",鈴木俊貴,山極寿一,日高敏隆,中谷宇吉郎,"動物言語学を専門とする研究者。"
+"シジュウカラが天敵のヘビを見つけたときに出す鳴き声はどれか。",ジャージャー,ピーツピ,チッチッ,ヒーヒー,"「ジャージャー」という濁った声で警戒を促す。"
+"「ピーツピ」という鳴き声の意味として適切なものはどれか。",警戒しろ,集まれ,逃げろ,エサがある,"仲間を集めるときに使う鳴き声。"
+"筆者がシジュウカラに「文法」があることを証明するために行った実験方法は。",鳴き声を録音してスピーカーで聞かせる,剥製（はくせい）を見せる,エサを使って誘導する,違う鳥の声を混ぜる,"音声を組み替えて聞かせ、反応の違いを観察した。"
+"「ピーツピ・ヂヂヂヂ」という鳴き声の組み合わせの意味は。",集まって警戒しろ,警戒して集まれ,エサがあるからおいで,敵が去った,"「集まれ（ピーツピ）」＋「警戒しろ（ヂヂヂヂ）」という語順になっている。"
+"シジュウカラが言葉を組み合わせる能力を持っていることは、人間以外で初めて確認されたが、この能力を何というか。",文法（統語）,反響,共鳴,模倣,"単語をルールに従って組み合わせて文を作る能力。"
+"筆者は、シジュウカラの能力を研究することで、最終的に何を明らかにしたいと考えているか。",言語の進化の謎,鳥の飼育方法,森林の保護方法,新しい録音技術,"人間の言葉がどのように進化したかを知る手がかりになると考えている。"
+"「あやしい」の意味として、文中で使われている文脈に合うものは。",正体がわからず気味が悪い,魅力がある,美しい,動作が遅い,"ヘビのような得体の知れない存在に対する警戒心。"
+"シジュウカラが「ヂヂヂヂ・ピーツピ」と逆の順序で鳴き声を聞いた時の反応は。",反応しない（警戒も集合もしない）,集まってくる,激しく警戒する,逃げ出す,"文法的に間違った順序には反応を示さなかった。"
+"この文章の構成として、最も適切なものは。",仮説・検証・結論,起承転結,序破急,頭括型,"実験を通して仮説を検証し、結論を導く科学的な構成。"
+"意見を述べるときに、その裏付けとなる事実や理由のことを何というか。",根拠,結論,推測,感想,"説得力を持たせるために不可欠なもの。"
+"「事実」と「意見」の違いについて正しい説明は。",事実は誰が見ても変わらない客観的な事柄,意見は証拠となるデータ,事実は筆者の考え,違いはない,"意見は人によって異なる主観的な考え。"
+"文章を書く際、段落の初めはどうするか。",一字下げる,二字下げる,行を変える,記号をつける,"形式段落の基本ルール。"
+"説得力のある文章構成の型としてよく使われる「双括型」とは。",始めと終わりに要点（結論）がある,始めだけに結論がある,終わりだけに結論がある,結論を書かない,"「序論・本論・結論」のうち、序論と結論で主張を繰り返す形。"
+"資料やデータを引用する際に、必ず明記しなければならないものは。",出典（情報の出所）,自分の感想,日付,天候,"どこから引用したかを示さないと盗用になる。"
+"詩『大阿蘇』の作者は誰か。",三好達治,高村光太郎,宮沢賢治,北原白秋,"昭和期に活躍した詩人。"
+"『大阿蘇』で繰り返し使われている表現は。",雨がふる,風が吹く,馬がなく,草がゆれる,"「雨がふる雨がふる」というリフレイン（反復）が特徴。"
+"『大阿蘇』に描かれている動物は何か。",馬,牛,羊,鹿,"「馬は草をたべている」という描写がある。"
+"詩の中で、言葉の調子を整えたり、意味を強めたりするために繰り返す技法を何というか。",反復法（リフレイン）,対句法,倒置法,擬人法,"リズムを生み出す効果がある。"
+"『大阿蘇』から感じられる情景として最も適切なものは。",静かで厳かな雨の風景,嵐のような激しい風景,明るく賑やかな牧場の風景,乾燥した荒野の風景,"しめやかに降り続く雨の中の静寂が描かれている。"
+"古典における「歴史的仮名遣い」で、「ゐ」「ゑ」は現代仮名遣いでどう書くか。",い・え,う・お,わ・を,き・け,"「ゐ（wi）」→「い」、「ゑ（we）」→「え」。"
+"歴史的仮名遣い：「けふ」の現代仮名遣いでの読み方は。",きょう,けふ,きのう,こふ,"「ふ」などが語中・語尾に来ると「う」等の長音になることが多い。"
+"歴史的仮名遣い：「てふてふ」の現代仮名遣いでの読み方は。",ちょうちょう,てふてふ,とうとう,ちゅうちゅう,"「てふ」→「ちょう」。"
+"『いろは歌』は、仮名を重複させずに作った歌だが、全部で何文字か。",47文字,48文字,50文字,46文字,"「ん」を含めずに47文字で作られている。"
+"『いろは歌』に含まれる仏教的な考え方はどれか。",無常（すべては変化する）,輪廻,解脱,慈悲,"「色は匂へど散りぬるを（美しい花も散ってしまう）」に無常観が表れている。"
+"『いろは歌』の「有為の奥山」の「有為」とはどういう意味か。",因縁によって起こるこの世の現象,深い山奥,人の住む場所,美しい景色,"仏教用語で、生滅変化する迷いの世界。"
+"『竹取物語』の成立した時代はおよそいつ頃か。",平安時代初期,鎌倉時代,江戸時代,奈良時代,"日本最古の物語と言われる。"
+"『竹取物語』の作者は誰か。",不明,紫式部,清少納言,紀貫之,"作者は分かっていない。"
+"かぐや姫に求婚した貴公子は何人いたか。",5人,3人,7人,10人,"それぞれに無理難題を出した。"
+"くらもちの皇子に出された難題（宝物）は何か。",蓬莱の玉の枝,仏の御石の鉢,火ネズミの皮衣,龍の首の玉,"根が銀、茎が金、実が真珠でできた木の枝。"
+"くらもちの皇子は、どのようにして「蓬莱の玉の枝」を手に入れたか。",匠（職人）たちに偽物を作らせた,本当に取りに行った,商人に買わせた,道端で拾った,"最高級の偽造品を作らせた。"
+"くらもちの皇子の嘘がばれた原因は。",匠たちが報酬を求めてやって来たから,枝が枯れたから,かぐや姫が見抜いたから,帝が教えたから,"未払いの報酬を請求しにきた職人たちの訴えで露見した。"
+"『竹取物語』の冒頭「今は昔、竹取の翁といふものありけり」の「ありけり」の意味は。",いたそうだ（いたということだ）,いたかもしれない,いなかった,今もいる,"「けり」は過去の伝聞を表す。"
+"「うどんげの花」とは、どのようなものの例えか。",めったにない珍しいもの,とても美味しいもの,すぐに枯れるもの,どこにでもあるもの,"三千年に一度咲くという伝説の花。"
+"「たまさか」という古語の意味は。",偶然、たまたま,魂の叫び,宝石のような,坂道,"「たまさかに（偶然に）」のように使う。"
+"昔の出来事や伝説から生まれた、教訓や意味を持つ言葉を何というか。",故事成語,ことわざ,慣用句,四字熟語,"中国の古典などに由来するものが多い。"
+"「矛盾（むじゅん）」の由来となった故事で、商人が売っていたものは。",矛と盾,剣と鎧,槍と兜,弓と矢,"「どんな盾も突き通す矛」と「どんな矛も防ぐ盾」。"
+"「矛盾」の意味として正しいものは。",つじつまが合わないこと,非常に鋭いこと,とても頑丈なこと,戦いが終わらないこと,"二つの物事の理屈が食い違っている状態。"
+"「推敲（すいこう）」の由来となった詩人が迷った言葉は。",僧は推す／僧は敲く,月は出る／月は入る,鳥は鳴く／鳥は飛ぶ,花は咲く／花は散る,"門を「推す（おす）」か「敲く（たたく）」かで迷った故事。"
+"「推敲」の意味として正しいものは。",文章や詩を何度も練り直すこと,迷って決まらないこと,夜遅くまで起きていること,友人を訪ねること,"より良い表現にするために修正すること。"
+"「蛇足（だそく）」の故事で、蛇の絵に書き足してしまった余計なものは。",足,手,角,翼,"早く書き終わったので余計な足を描いてしまい、酒を飲み損ねた。"
+"「蛇足」の意味として正しいものは。",余計なもの、不要なもの,素晴らしい付け足し,恐ろしいもの,素早い行動,"あっても益がなく、むしろ邪魔になるもの。"
+"「漁夫の利（ぎょふのり）」で争っていた二つの生き物は。",シギとハマグリ,タイとヒラメ,ツルとカメ,ウサギとカメ,"争っている間に漁師に両方捕まえられてしまった。"
+"「漁夫の利」の意味として正しいものは。",第三者が利益を横取りすること,苦労して利益を得ること,海での仕事が得意なこと,仲良く分け合うこと,"当事者同士が争っているすきに、関係ない人が得をすること。"
+"「五十歩百歩」の意味として正しいものは。",大差がないこと,距離が遠いこと,歩くのが速いこと,数が違うこと,"戦場で50歩逃げた者が100歩逃げた者を笑ったが、逃げた点では同じ。"
+"「杞憂（きゆう）」の意味として正しいものは。",無用な心配,将来への希望,深い悲しみ,突然の喜び,"空が落ちてこないかと心配した故事から。"
+"「四面楚歌（しめんそか）」の故事に登場する武将は。",項羽,劉邦,孔子,孟子,"敵（漢）の軍から故郷（楚）の歌が聞こえ、孤立したことを悟った。"
+"「四面楚歌」の意味として正しいものは。",周りを敵に囲まれて助けがないこと,歌がヒットすること,故郷が恋しいこと,四方八方に広まること,"完全に孤立無援の状態。"
+"「蛍雪の功（けいせつのこう）」とは、どのような意味か。",苦労して学問に励んだ成果,冬の寒さの厳しさ,昆虫観察の楽しさ,雪かきの大変さ,"蛍の光や雪の明かりで勉強したという故事。"
+"故事成語の多くは、どこの国の書物に由来するか。",中国,インド,日本,ギリシャ,"『韓非子』『戦国策』などの中国古典が由来。"
+",正解,誤答,誤答,誤答,解説
+`;
+
+    const dataMath = `
+question,correct_answer,wrong_1,wrong_2,wrong_3,explanation
+"question,correct_answer,wrong_1,wrong_2,wrong_3,explanation
+"ある図形を、形と大きさを変えずに、一定の方向に一定の距離だけずらす移動を何というか。",平行移動,回転移動,対称移動,垂直移動,"図形の向きは変わらないのが特徴。"
+"ある図形を、1つの点を中心として一定の角度だけ回す移動を何というか。",回転移動,平行移動,対称移動,中心移動,"中心とする点を回転の中心という。"
+"ある直線を折り目として折り返す移動を何というか。",対称移動,平行移動,回転移動,反転移動,"折り目となる直線を対称の軸という。"
+"1つの点を中心に180度回転させたとき、もとの図形とぴったり重なる図形を何というか。",点対称な図形,線対称な図形,合同な図形,相似な図形,"中心を対称の中心という。"
+"2点A、Bを結ぶ線のうち、もっとも短いものはどれか。",線分AB,直線AB,曲線AB,半直線AB,"2点間の距離は、線分ABの長さで表す。"
+"線分ABの両端から等しい距離にある点の集まり（直線）を何というか。",垂直二等分線,角の二等分線,垂線,平行線,"線分ABと垂直に交わり、かつ中点を通る線。"
+"1つの角を2等分する半直線を何というか。",角の二等分線,垂直二等分線,垂線,対角線,"角の2辺から等しい距離にある点の集まりになる。"
+"円周上の2点を結ぶ線分を何というか。",弦（げん）,弧（こ）,径（けい）,接線,"円の一部を切り取る線分。"
+"円周の一部を何というか。",弧（こ）,弦（げん）,扇（おうぎ）,周（しゅう）,"2点A,Bを結ぶ円周の一部を「弧AB」という。"
+"円の2つの半径と弧で囲まれた図形を何というか。",おうぎ形,弓形,ひし形,台形,"ピザのような形。"
+"円と直線が1点だけで交わるとき、その直線を何というか。",接線,法線,割線,交線,"円と接線は1点（接点）で接する。"
+"円の接線は、接点を通る半径とどのような関係にあるか。",垂直である,平行である,重なっている,ねじれの位置にある,"接線と半径がつくる角は90度になる。"
+"円周率を文字で表すとどうなるか。",π（パイ）,θ（シータ）,r（アール）,x（エックス）,"3.14159...と続く無理数。"
+"半径 r の円の「円周の長さ」を求める公式は。",2πr,πr²,4πr²,3πr,"直径（2r）× 円周率（π）。"
+"半径 r の円の「面積」を求める公式は。",πr²（パイアール2乗）,2πr,4/3πr³,2πr²,"半径 × 半径 × 円周率。"
+"半径4cmの円の面積はいくらか。",16π cm²,8π cm²,4π cm²,16 cm²,"4 × 4 × π = 16π。"
+"半径5cmの円の円周の長さはいくらか。",10π cm,25π cm,5π cm,10 cm,"直径10cm × π = 10π。"
+"中心角が120度のおうぎ形の弧の長さは、元の円周の長さの何倍か。",1/3倍,1/2倍,1/4倍,1/6倍,"120 ÷ 360 = 1/3。"
+"半径6cm、中心角60度のおうぎ形の面積は。",6π cm²,36π cm²,60π cm²,12π cm²,"円の面積（36π）× 60/360（1/6） = 6π。"
+"おうぎ形の面積を求める公式で、S = 1/2Lr の L は何を表しているか。",弧の長さ,半径,中心角,直径,"面積は「1/2 × 弧の長さ × 半径」でも求められる。"
+"底面が多角形で、側面がすべて長方形である立体を何というか。",角柱,角錐,円柱,円錐,"底面の形によって三角柱、四角柱などと呼ぶ。"
+"底面が多角形で、側面がすべて三角形である立体を何というか。",角錐（かくすい）,角柱,円錐,多面体,"頂点が1つに集まる形。"
+"すべての面が合同な正多角形で、どの頂点にも面が同じ数だけ集まっている多面体は。",正多面体,正角柱,正角錐,球,"正多面体は世界に5種類しかない。"
+"正多面体は、正四面体、正六面体、正八面体、正十二面体と、あと一つは何か。",正二十面体,正十面体,正十六面体,正百面体,"面が正三角形でできている。"
+"正六面体（サイコロの形）の辺の数は全部で何本か。",12本,6本,8本,24本,"頂点は8個、面は6個、辺は12本。"
+"「オイラーの多面体定理」。頂点の数をV、辺の数をE、面の数をFとすると、常に成り立つ式は。",V - E + F = 2,V + E + F = 2,V - E - F = 2,V + E - F = 2,"頂点(Vertex) - 辺(Edge) + 面(Face) = 2。"
+"空間内で、平行ではなく、交わりもしない2つの直線の関係を何というか。",ねじれの位置,垂直,平行,重なる,"空間図形特有の交わらない関係。"
+"面と垂直に交わる直線を、その面の何というか。",垂線,接線,平行線,法線,"その面上のすべての直線と垂直になる。"
+"ある直線を軸として、平面図形を1回転させてできる立体を何というか。",回転体,多面体,柱体,錐体,"円柱や円錐、球などがこれにあたる。"
+"長方形の1辺を軸として1回転させるとできる立体は。",円柱,円錐,球,角柱,"底面が円になる。"
+"直角三角形の直角をはさむ1辺を軸として1回転させるとできる立体は。",円錐,円柱,球,三角錐,"とがった帽子のような形になる。"
+"半円の直径を軸として1回転させるとできる立体は。",球,円盤,半球,円柱,"どこから見ても円に見える。"
+"円錐を回転軸を含む平面で切ったときの切り口はどんな形か。",二等辺三角形,円,長方形,台形,"頂点を通るように切ると二等辺三角形になる。"
+"円錐を回転軸に垂直な平面で切ったときの切り口はどんな形か。",円,三角形,だ円,四角形,"底面と平行に切ると円になる。"
+"立体の表面全体の面積を何というか。",表面積,体積,底面積,側面積,"側面積 ＋ 底面積 × 2（柱の場合）などで求める。"
+"立体の側面だけの面積を何というか。",側面積,底面積,表面積,断面積,"円柱の側面は広げると長方形になる。"
+"円柱の側面の展開図は、どのような形になるか。",長方形,円,三角形,おうぎ形,"横の長さは底面の円周と等しくなる。"
+"円錐の側面の展開図は、どのような形になるか。",おうぎ形,三角形,円,長方形,"おうぎ形の半径は、円錐の母線の長さになる。"
+"角柱や円柱の体積を求める公式は。",底面積 × 高さ,底面積 × 高さ ÷ 3,底面積 ＋ 高さ,側面積 × 高さ,"柱（はしら）の体積は、底面積×高さ。"
+"角錐や円錐の体積を求める公式は。",底面積 × 高さ × 1/3,底面積 × 高さ,底面積 × 高さ × 1/2,（上底＋下底）× 高さ ÷ 2,"とがった形（錐）の体積は、柱の1/3になる。"
+"半径 r の球の「表面積」を求める公式は。",4πr²,4/3πr³,2πr,πr²,"「心配ある（4πr²）事情」と覚えることも。"
+"半径 r の球の「体積」を求める公式は。",4/3πr³,4πr²,πr²h,2/3πr³,"「身の上に心配ある（4/3πr³）ので」と覚えることも。"
+"底面積が20cm²、高さが5cmの四角柱の体積は。",100 cm³,40 cm³,200 cm³,33 cm³,"20 × 5 = 100。"
+"底面積が30cm²、高さが6cmの円錐の体積は。",60 cm³,180 cm³,90 cm³,30 cm³,"30 × 6 × 1/3 = 60。"
+"正四角錐（底面が正方形）の展開図で、底面以外の4つの面の形は。",二等辺三角形,正三角形,直角三角形,台形,"4つの合同な二等辺三角形になる。"
+"円錐の「頂点から底面の円周上の点までの距離」を何というか。",母線（ぼせん）,高さ,半径,直径,"展開したときのおうぎ形の半径になる長さ。"
+"立体の正面から見た図（立面図）と、真上から見た図（平面図）を合わせたものを何というか。",投影図,展開図,見取り図,設計図,"立体の形を正確に伝えるための図法。"
+"投影図で、立面図が長方形、平面図が円である立体は。",円柱,円錐,球,四角柱,"横から見ると長方形、上から見ると円。"
+"投影図で、立面図も平面図も円である立体は。",球,円柱,円錐,円盤,"どこから見ても円に見えるのは球。"
+"円錐の側面（おうぎ形）の中心角を求める式は。母線をR、底面の半径をrとする。",360° × r/R,360° × R/r,180° × r/R,90° × r/R,"半径と母線の比率で中心角が決まる。"
+",正解,誤答,誤答,誤答,解説
+`;
+
+    const dataEnglish = `
+question,correct_answer,wrong_1,wrong_2,wrong_3,explanation
+"question,correct_answer,wrong_1,wrong_2,wrong_3,explanation
+"「ジンは今、写真を撮っています」英語にしなさい。 Jin is ( ) pictures now.",taking,takeing,takes,take,"take のように e で終わる語は、e をとって ing をつける。"
+"「あなたは何をしていますか」英語にしなさい。 ( ) are you doing?",What,Where,Who,When,"現在進行形の疑問文。「何をしているところですか」と尋ねる表現。"
+"「私はバスを待っています」英語にしなさい。 I am ( ) for the bus.",waiting,wating,wait,waits,"wait for ~ で「〜を待つ」。"
+"「ロンドン・アイ(The London Eye)に乗ろう」英語にしなさい。 Let's ( ) the London Eye.",ride,riding,rides,rode,"Let's の後ろは動詞の原形。"
+"「ビッグ・ベン(Big Ben)を見て！」英語にしなさい。 Look ( ) Big Ben!",at,on,in,to,"look at ~ で「〜を見る」。"
+"Unit8単語：「地下鉄」をイギリス英語で何というか。",tube,subway,metro,train,"ロンドンの地下鉄は The Tube と呼ばれる。"
+"現在進行形「〜しているところです」の形として正しいものは。",be動詞 ＋ 動詞のing形,be動詞 ＋ 動詞の原形,動詞のing形だけ,動詞の原形だけ,"I am playing のように、be動詞とing形がセットで必要。"
+"「彼はベンチに座っています」英語にしなさい。 He is ( ) on the bench.",sitting,siting,sat,sites,"sit（短母音＋子音字）は、最後の子音を重ねて ing をつける。"
+"「彼らは楽しんでいます」英語にしなさい。 They are ( ) a good time.",having,making,doing,taking,"have a good time で「楽しい時を過ごす」。"
+"「私たちはテムズ川の近くにいます」英語にしなさい。 We are ( ) the Thames.",near,on,in,at,"near は「〜の近くに」という前置詞。"
+"「私は速く泳ぐことができます」英語にしなさい。 I ( ) swim fast.",can,am,do,will,"「〜できる」は助動詞 can を使う。"
+"「あなたはピアノを弾くことができますか」英語にしなさい。 ( ) you play the piano?",Can,Do,Are,Is,"can を使った疑問文は Can you ~? となる。"
+"「はい、できます」英語にしなさい。 Yes, I ( ).",can,do,am,will,"Can you ~? で聞かれたら、can で答える。"
+"「私は漢字を書くことができません」英語にしなさい。 I ( ) write kanji.",cannot (can't),don't,not can,isn't,"can の否定形は cannot または can't。"
+"「窓を開けてくれませんか（依頼）」英語にしなさい。 ( ) you open the window?",Can,Do,Are,May,"Can you ~? は「〜できますか」の他に「〜してくれませんか」という依頼も表す。"
+"「もちろん（いいですよ）」依頼されたときの返事として適切なものは。",Sure.,No.,Bad.,Busy.,"Sure, OK, All right などが使われる。"
+"「トイレに行ってもいいですか（許可）」英語にしなさい。 ( ) I go to the bathroom?",Can,Am,Do,Are,"Can I ~? で「〜してもいいですか」という許可を表す。"
+"Unit9単語：「素晴らしい、素敵な」英語にしなさい。",wonderful,wonder,wood,world,"It's wonderful. のように使う。"
+"Unit9単語：「レシピ、調理法」英語にしなさい。",recipe,receive,receipt,report,"料理の作り方のこと。"
+"can の後ろに続く動詞の形はどうなるか。",原形,ing形,sをつける,過去形,"助動詞（can, willなど）の後ろは必ず動詞の原形。"
+"「彼は上手に料理ができます」英語にしなさい。 He can ( ) well.",cook,cooks,cooking,cooked,"can の後ろなので三単現の s は不要。"
+"「ギターを弾く」英語にしなさい。 play ( ) guitar",the,a,an,不要,"楽器を演奏する場合、楽器の前に the をつける。"
+"「サッカーをする」英語にしなさい。 play ( ) soccer",不要,the,a,an,"スポーツをする場合、the はつけない。"
+"「ごめんなさい、できません（断るとき）」英語にしなさい。 I'm ( ), I can't.",sorry,bad,sad,busy,"Sorry, I can't. は丁寧な断り方。"
+"「〜はどうですか」と勧める表現。 ( ) about this one?",How,What,Who,Where,"How about ~? で「〜はどうですか」。"
+"「私は昨日、テレビを見ました」英語にしなさい。 I ( ) TV yesterday.",watched,watch,watches,watching,"過去のことなので動詞に ed をつける（規則動詞）。"
+"「私たちは昨夜、夕食を楽しみました」英語にしなさい。 We ( ) dinner last night.",enjoyed,enjoied,enjoys,enjoy,"enjoy はそのまま ed をつける。"
+"「私は今朝、英語を勉強しました」英語にしなさい。 I ( ) English this morning.",studied,studyed,studys,studying,"study（子音字＋y）は、y を i に変えて ed をつける。"
+"「あなたは昨日、テニスをしましたか」英語にしなさい。 ( ) you play tennis yesterday?",Did,Do,Are,Were,"一般動詞の過去の疑問文は Did を使う。"
+"「はい、しました」英語にしなさい。 Yes, I ( ).",did,do,was,am,"Did you ~? で聞かれたら did で答える。"
+"「私は昨日、学校に行きませんでした」英語にしなさい。 I ( ) go to school yesterday.",didn't,don't,not,wasn't,"過去の否定文は didn't ＋ 動詞の原形。"
+"動詞の過去形：go（行く）の過去形は。",went,goed,gone,going,"不規則変化動詞。go - went。"
+"動詞の過去形：eat（食べる）の過去形は。",ate,eated,eat,eaten,"不規則変化動詞。eat - ate。"
+"動詞の過去形：see（見る、会う）の過去形は。",saw,seed,seen,seeing,"不規則変化動詞。see - saw。"
+"動詞の過去形：have（持っている、食べる）の過去形は。",had,haved,has,haves,"不規則変化動詞。have - had。"
+"動詞の過去形：come（来る）の過去形は。",came,comed,coming,comes,"不規則変化動詞。come - came。"
+"動詞の過去形：get（手に入れる、着く）の過去形は。",got,getted,goting,gets,"不規則変化動詞。get - got。"
+"動詞の過去形：say（言う）の過去形は。",said,sayed,sade,saying,"不規則変化動詞。say - said（読み方は「セッド」）。"
+"動詞の過去形：buy（買う）の過去形は。",bought,buyed,bot,buying,"不規則変化動詞。buy - bought。"
+"「昨日の夜」を英語でいうと。",last night,yesterday night,night yesterday,ago night,"「昨夜」は last night が一般的。"
+"「3日前」を英語でいうと。",three days ago,three days before,ago three days,before three days,"「〜前」は 期間 + ago で表す。"
+"「先週の日曜日」を英語でいうと。",last Sunday,ago Sunday,yesterday Sunday,before Sunday,"「この前の〜」は last ~。"
+"「放課後」を英語でいうと。",after school,school after,later school,finish school,"放課後に部活をした、などでよく使う。"
+"Unit10単語：「思い出」を英語でいうと。",memory,member,memo,museum,"School trip memories（修学旅行の思い出）。"
+"Unit10単語：「お土産」を英語でいうと。",souvenir,present,gift,box,"旅行のお土産は souvenir。"
+"Unit10単語：「神社」を英語でいうと。",shrine,temple,church,castle,"temple は「寺」。"
+"「たくさんの」を表す a ( ) of",lot,rot,large,big,"a lot of ~ で「たくさんの〜」。"
+"「私たちは楽しい時を過ごしました」英語にしなさい。 We ( ) a good time.",had,have,did,made,"have a good time の過去形なので had。"
+"「写真を撮った」英語にしなさい。 ( ) pictures",took,take,taked,taking,"take pictures の過去形。"
+"「とてもおいしかった」英語にしなさい。 It ( ) very delicious.",was,is,did,were,"「〜でした」という状態の過去は be動詞の過去形（was）を使う。"
+",正解,誤答,誤答,誤答,解説
+`;
+
+    const dataScience = `
+question,correct_answer,wrong_1,wrong_2,wrong_3,explanation
+"question,correct_answer,wrong_1,wrong_2,wrong_3,explanation
+"力の大きさを表す単位は何か。",ニュートン（N）,グラム（g）,メートル（m）,パスカル（Pa）,"約100gの物体にはたらく重力の大きさが約1N。"
+"ばねののびは、ばねを引く力の大きさに比例するという法則を何というか。",フックの法則,オームの法則,ニュートンの法則,パスカルの原理,"力が2倍になれば、のびも2倍になる関係。"
+"力の三要素とは、「作用点」「力の大きさ」ともう一つは何か。",力の向き,力の速さ,力の種類,力の距離,"矢印の向きが力の向きを表す。"
+"地球が物体を中心に引く力を何というか。",重力,磁力,摩擦力,垂直抗力,"地球上のすべての物体には重力がはたらく。"
+"面を垂直に押す力によって、面にはたらく圧力の単位は。",パスカル（Pa）,ニュートン（N）,ジュール（J）,ワット（W）,"1㎡あたりに1Nの力がはたらくときが1Pa。"
+"圧力を求める公式はどれか。",力 ÷ 面積,力 × 面積,面積 ÷ 力,力 ＋ 面積,"面積が小さいほど、圧力は大きくなる。"
+"「1 hPa（ヘクトパスカル）」は何Paか。",100 Pa,10 Pa,1000 Pa,10000 Pa,"ヘクト（h）は100倍を意味する。"
+"水の中で、あらゆる方向から物体にはたらく圧力を何というか。",水圧,気圧,重力,浮力,"水深が深いほど水圧は大きくなる。"
+"水中の物体にはたらく、上向きの力を何というか。",浮力,水圧,重力,抗力,"浮力の大きさは、押しのけた水の重さに等しい。"
+"空気が物体をおす力を何というか。",大気圧（気圧）,水圧,風力,重力,"海面上では約1013hPa。"
+"標高が高い場所に行くと、大気圧はどうなるか。",低くなる,高くなる,変わらない,ゼロになる,"上にある空気の量が減るため、気圧は下がる。"
+"物体がふれ合っている面で、運動を妨げようとする向きにはたらく力は。",摩擦力,弾性力,磁力,電気の力,"動かそうとする向きと逆向きにはたらく。"
+"変形した物体が元の形に戻ろうとする力を何というか。",弾性力,摩擦力,重力,磁力,"ばねやゴムなどが持つ力。"
+"地下にある、岩石が高温でどろどろに溶けた物質を何というか。",マグマ,溶岩,火山灰,火砕流,"これが地表に出ると溶岩と呼ばれる。"
+"マグマのねばりけが強い火山の形は。",盛り上がったドーム状,平べったい形,円すい形,四角形,"昭和新山や雲仙普賢岳などが例。"
+"マグマのねばりけが弱い火山（マウナロアなど）の噴火の様子は。",穏やかに溶岩が流れ出る,激しく爆発する,煙だけが出る,何も起きない,"爆発的な噴火は少ない。"
+"火山の噴火によって地上に出た岩石をまとめて何というか。",火成岩,堆積岩,変成岩,化石,"マグマが冷え固まってできた岩石。"
+"火成岩のうち、マグマが地表近くで急に冷え固まってできたものは。",火山岩,深成岩,堆積岩,石灰岩,"安山岩や玄武岩などがこれにあたる。"
+"火成岩のうち、マグマが地下深くでゆっくり冷え固まってできたものは。",深成岩,火山岩,堆積岩,チャート,"花こう岩などがこれにあたる。"
+"火山岩に見られる、石基の中に大きな鉱物が散らばっているつくりを何というか。",斑状組織,等粒状組織,層状組織,柱状節理,"「斑晶（はんしょう）」と「石基（せっき）」からなる。"
+"深成岩に見られる、石基がなく大きな鉱物のみが組み合わさったつくりを何というか。",等粒状組織,斑状組織,層状組織,片理,"ゆっくり冷えることで結晶が大きく成長した。"
+"白っぽく、黒雲母や長石・石英を含む深成岩の代表例は。",花こう岩,安山岩,玄武岩,泥岩,"墓石や建築材によく使われる。"
+"黒っぽく、マグマのねばりけが弱い火山でできる火山岩は。",玄武岩,流紋岩,花こう岩,閃緑岩,"ハワイの火山などで見られる。"
+"無色透明または白色で、不規則に割れる鉱物は。",石英（セキエイ）,長石,黒雲母,角閃石,"ガラスの成分に近い。"
+"地震が発生した地下の場所を何というか。",震源,震央,震度,マグニチュード,"地図上の真上の地点を震央という。"
+"震源の真上の地表の地点を何というか。",震央,震源,震度,プレート,"震源からの距離が最も近い場所。"
+"地震の揺れの強さを表す階級を何というか。",震度,マグニチュード,ヘルツ,デシベル,"日本では震度0から震度7までの10段階。"
+"地震のエネルギーの大きさ（規模）を表す数値を何というか。",マグニチュード,震度,アンプニチュード,スケール,"Mで表す。Mが1増えるとエネルギーは約32倍。"
+"地震計で記録される、初めの小さな揺れを何というか。",初期微動,主要動,余震,本震,"P波によって引き起こされる。"
+"地震計で記録される、後から来る大きな揺れを何というか。",主要動,初期微動,余震,本震,"S波によって引き起こされる。"
+"初期微動を伝える速い波を何というか。",P波,S波,L波,Z波,"Primary wave（最初の波）の略。"
+"主要動を伝える遅い波を何というか。",S波,P波,Q波,M波,"Secondary wave（二番目の波）の略。"
+"P波が到着してからS波が到着するまでの時間を何というか。",初期微動継続時間,主要動継続時間,到達時間,反応時間,"震源からの距離が遠いほど、この時間は長くなる。"
+"地球の表面をおおっている、厚さ100kmほどの岩盤を何というか。",プレート,マントル,核,地殻,"これが動くことで地震や火山活動が起きる。"
+"海底で地震が起きたときに発生する、巨大な波を何というか。",津波,高潮,満潮,三角波,"沿岸部に甚大な被害をもたらすことがある。"
+"日本列島周辺で、海側のプレートが沈み込んでいる深い溝を何というか。",海溝,海嶺,断層,大陸棚,"日本海溝などが有名。"
+"岩石が気温の変化や水のはたらきで、もろく崩れることを何というか。",風化,侵食,運搬,堆積,"砂や泥に変わっていく過程。"
+"川の水が岩石を削るはたらきを何というか。",侵食,風化,運搬,堆積,"V字谷などを作る。"
+"川の水が土砂を海まで運ぶはたらきを何というか。",運搬,侵食,風化,堆積,"水の流れによって運ばれる。"
+"海底などに土砂が積もるはたらきを何というか。",堆積,侵食,運搬,風化,"層状に積み重なって地層ができる。"
+"土砂が固まってできた岩石をまとめて何というか。",堆積岩,火成岩,深成岩,変成岩,"粒の大きさや成分で分類される。"
+"粒の大きさが2mm以上の岩石（堆積岩）は。",れき岩,砂岩,泥岩,凝灰岩,"小石（れき）が集まってできたもの。"
+"粒の大きさが0.06mm〜2mmの岩石は。",砂岩,れき岩,泥岩,石灰岩,"砂が集まってできたもの。"
+"粒の大きさが0.06mm以下の、非常に細かい岩石は。",泥岩,砂岩,れき岩,チャート,"泥が集まってできたもの。"
+"火山灰などが降り積もってできた岩石は。",凝灰岩,石灰岩,チャート,安山岩,"火山活動があった証拠になる。"
+"サンゴや貝殻などが固まってでき、塩酸をかけると二酸化炭素が発生する岩石は。",石灰岩,チャート,凝灰岩,泥岩,"主成分は炭酸カルシウム。"
+"生物の死がいなどが固まってでき、非常に硬く、塩酸をかけても反応しない岩石は。",チャート,石灰岩,凝灰岩,砂岩,"火打ち石にも使われる。"
+"地層ができた当時の「時代」を知る手がかりとなる化石を何というか。",示準化石,示相化石,標準化石,基準化石,"三葉虫（古生代）やアンモナイト（中生代）など。"
+"地層ができた当時の「環境」を知る手がかりとなる化石を何というか。",示相化石,示準化石,環境化石,場所化石,"シジミ（淡水・湖）やサンゴ（暖かく浅い海）など。"
+"地層に大きな力が加わって、くいちがいができたものを何というか。",断層,しゅう曲,不整合,整合,"地層が波打つように曲がるのは「しゅう曲」。"
+",正解,誤答,誤答,誤答,解説
+`;
+
+    const dataSocial = `
+question,correct_answer,wrong_1,wrong_2,wrong_3,explanation
+"question,correct_answer,wrong_1,wrong_2,wrong_3,explanation
+"1338年、京都に幕府を開いた人物は誰か。",足利尊氏,後醍醐天皇,足利義満,源頼朝,"建武の新政に反発し、北朝を立てて征夷大将軍となった。"
+"室町幕府の3代将軍で、南北朝の合一や明との貿易を行ったのは。",足利義満,足利義政,足利尊氏,平清盛,"京都の北山に金閣を建て、全盛期を築いた。"
+"倭寇（海賊）と区別するために「勘合」という札を使った、明との貿易を何というか。",勘合貿易,朱印船貿易,南蛮貿易,日宋貿易,"正式な貿易船の証明として勘合を用いた。"
+"室町時代、有力な守護が領国を独自に支配するようになった大名を何というか。",守護大名,戦国大名,将軍,管領,"守護が力をつけ、領国支配を進めた。"
+"下の身分の者が、実力で上の身分の者を倒す風潮を何というか。",下克上,一所懸命,質素倹約,鎖国,"実力主義の戦国時代へとつながる風潮。"
+"1467年に始まり、京都が焼け野原となった、戦国時代のきっかけとなる戦乱は。",応仁の乱,保元の乱,平治の乱,承久の乱,"細川氏と山名氏の対立や将軍の跡継ぎ争いが原因で11年続いた。"
+"室町時代、同業者が作った「座」という団体は、何のための組織か。",営業を独占する団体,武術を稽古する団体,農業を共同で行う団体,仏教を広める団体,"公家や寺社に税を納める代わりに、営業の独占権を得た。"
+"室町時代に発達した、高利貸しを営む業者を何というか。",土倉・酒屋,問屋,株仲間,両替商,"土倉（質屋）や酒屋が金融業を行った。"
+"農民たちが団結して、年貢の軽減や借金の帳消しを求めた行動を何というか。",土一揆,打ちこわし,米騒動,国一揆,"1428年の正長の土一揆などが有名。"
+"足利義満の頃の、公家文化と武家文化が融合した文化を何というか。",北山文化,東山文化,元禄文化,天平文化,"金閣に代表される、華やかな文化。"
+"足利義政の頃の、禅宗の影響を受けた簡素で気品ある文化を何というか。",東山文化,北山文化,化政文化,桃山文化,"銀閣や書院造に代表される、わび・さびの文化。"
+"観阿弥・世阿弥親子によって大成された、仮面をつけて演じる芸能は。",能（能楽）,狂言,歌舞伎,人形浄瑠璃,"武士の保護を受け、芸術性の高い舞台芸能となった。"
+"東山文化で生まれた、床の間などを備えた住宅様式を何というか。",書院造,寝殿造,合掌造り,竪穴住居,"現在の和風建築（和室）の元となった。"
+"墨の濃淡だけで自然や風景を描く、雪舟が大成した絵画は。",水墨画,浮世絵,大和絵,唐絵,"中国（明）で技法を学び、日本風の水墨画を完成させた。"
+"民衆の間で読まれた、挿絵入りの物語（浦島太郎など）を何というか。",御伽草子,絵巻物,浮世絵,軍記物,"「一寸法師」などの昔話の元となった物語。"
+"アジア州の東部や南部で、夏と冬で向きが変わる風を何というか。",季節風（モンスーン）,偏西風,貿易風,フェーン現象,"夏は海から、冬は陸から吹き、農業に大きな影響を与える。"
+"モンスーンの影響を受ける地域で、主食として広く栽培されている作物は。",米,小麦,トウモロコシ,ジャガイモ,"雨が多く高温な気候が稲作に適している。"
+"韓国、台湾、香港、シンガポールのように、急速に工業化した地域を何というか。",アジアNIES（新興工業経済地域）,ASEAN,BRICS,OPEC,"1970年代以降、急速な経済成長を遂げた。"
+"中国の沿岸部に設けられた、外国の資本や技術を導入するための地域は。",経済特区,工業団地,シリコンバレー,サンベルト,"シェンチェン（深圳）などが指定され、経済発展の拠点となった。"
+"インドなどの南アジアで、雨季と乾季がはっきりしている気候に影響を与える風は。",季節風（モンスーン）,偏西風,サイクロン,台風,"雨季の農業用水確保が重要となる。"
+"東南アジア諸国が結成している、経済・文化の協力組織を何というか。",ASEAN（東南アジア諸国連合）,EU,APEC,NATO,"加盟国間の関税撤廃や経済協力を進めている。"
+"西アジアのペルシャ湾岸で多く産出される、世界の重要なエネルギー資源は。",原油（石油）,石炭,天然ガス,鉄鉱石,"OPEC（石油輸出力国機構）加盟国が多い。"
+"ヨーロッパ諸国が経済的・政治的な統合を目指して結成した組織は。",EU（欧州連合）,NATO,ASEAN,UN,"人やモノの移動の自由、共通通貨の導入などを進めている。"
+"EU加盟国の多くで導入されている共通通貨は。",ユーロ,ドル,ポンド,フラン,"国境を越えた経済活動をスムーズにした。"
+"ヨーロッパ西部を流れる暖流（北大西洋海流）の上空を吹く、西寄りの風は。",偏西風,季節風,貿易風,極東風,"この影響で、高緯度のわりに冬でも比較的温暖である。"
+"アルプス以北で行われている、穀物栽培と家畜の飼育を組み合わせた農業は。",混合農業,地中海式農業,酪農,焼畑農業,"小麦やライ麦の栽培と、豚や牛の飼育を組み合わせる。"
+"地中海沿岸で行われている、夏に乾燥に強い作物を作る農業は。",地中海式農業,混合農業,プランテーション,オアシス農業,"オリーブ、ブドウ、柑橘類などが栽培される。"
+"北ヨーロッパのスカンディナビア半島などで見られる、氷河によって削られた複雑な海岸線は。",フィヨルド,リアス海岸,三角州,扇状地,"Ｕ字谷に海水が入り込んでできた地形。"
+"ヨーロッパを流れる国際河川で、多くの国を通って黒海に注ぐ川は。",ドナウ川,ライン川,ナイル川,アマゾン川,"水運が盛んで、産業の大動脈となっている。"
+"かつてアフリカを植民地支配していた国々が含まれる州は主にどこか。",ヨーロッパ州,北アメリカ州,アジア州,南アメリカ州,"イギリスやフランスなどが、国境線を直線的に引いて支配した。"
+"植民地時代に始められた、特定の商品作物を大規模に栽培する農園を何というか。",プランテーション,混合農業,焼畑農業,棚田,"カカオ、コーヒー、茶などが栽培された。"
+"特定の農産物や鉱産資源の輸出に頼る、不安定な経済構造を何というか。",モノカルチャー経済,市場経済,計画経済,資本主義経済,"国際価格の変動や不作の影響を受けやすい。"
+"ギニア湾岸のガーナやコートジボワールで盛んに生産されている作物は。",カカオ,茶,綿花,天然ゴム,"チョコレートの原料となる。"
+"アフリカ南部などで産出される、コバルトやクロムなどの貴重な金属を何というか。",レアメタル（希少金属）,貴金属,ベースメタル,合金,"携帯電話やハイテク製品に不可欠な資源。"
+"サハラ砂漠の南縁で進行している、砂漠化が問題となっている地域を何というか。",サヘル,パンパ,セルバ,ステップ,"過放牧や過耕作、人口増加が原因とされる。"
+"世界最長の川で、エジプト文明を育んだ川は。",ナイル川,コンゴ川,ニジェール川,ザンベジ川,"流域では灌漑農業が行われている。"
+"アフリカ連合（AU）の前身組織が設立された目的の一つは。",アフリカ諸国の団結と発展,ヨーロッパへの移住,軍事同盟の強化,宗教の統一,"地域紛争の解決や経済発展を目指している。"
+"北アメリカ大陸の先住民族を総称して何というか。",ネイティブアメリカン,アボリジニ,マオリ,インディオ,"イヌイットなども含まれるが、一般的にはネイティブアメリカンと呼ばれる。"
+"アメリカで行われている、地域の気候や土壌に合った作物を栽培する農業は。",適地適作,混合農業,焼畑農業,二期作,"「右手に小麦、左手にトウモロコシ」のように地域区分される。"
+"サンフランシスコ郊外にある、ICT（情報通信技術）産業の世界的拠点は。",シリコンバレー,デトロイト,ヒューストン,シカゴ,"GoogleやAppleなどの巨大企業が集まる。"
+"世界各地に拠点を持ち、国境を越えて活動する巨大企業を何というか。",多国籍企業,国営企業,中小企業,ベンチャー企業,"アメリカには多くの多国籍企業の本社がある。"
+"アメリカの五大湖周辺でかつて発達し、現在は衰退傾向にある産業は。",自動車工業,航空宇宙産業,繊維産業,IT産業,"デトロイトは自動車の町として知られた。"
+"メキシコなどからアメリカに移住した、スペイン語を話す人々を何というか。",ヒスパニック,ＷＡＳＰ,アフリカ系アメリカ人,アジア系アメリカ人,"アメリカの人口増加の大きな要因となっている。"
+"アメリカ、カナダ、メキシコの間で結ばれている、自由貿易協定の略称は。",USMCA（旧NAFTA）,TPP,EU,ASEAN,"関税の撤廃などを定めている。"
+"南アメリカ大陸を流れる、世界最大の流域面積を持つ川は。",アマゾン川,ラプラタ川,オリノコ川,ミシシッピ川,"流域には広大な熱帯雨林が広がる。"
+"アマゾン川流域に広がる、世界最大級の熱帯雨林を何というか。",セルバ,パンパ,サバナ,ステップ,"地球の肺とも呼ばれるが、開発による減少が問題。"
+"南アメリカ大陸の西側を南北に走る、険しい山脈は。",アンデス山脈,ロッキー山脈,ヒマラヤ山脈,アルプス山脈,"インカ帝国などの文明が栄えた。"
+"ブラジルの公用語は何か。",ポルトガル語,スペイン語,英語,フランス語,"南米の多くの国はスペイン語だが、ブラジルはポルトガル領だったため。"
+"ブラジルで多く産出され、カラジャスなどで採掘されている鉱産資源は。",鉄鉱石,銅,石油,石炭,"世界有数の鉄鉱石輸出国。"
+"サトウキビやトウモロコシを原料として作られる、自動車などの燃料は。",バイオエタノール,化石燃料,天然ガス,水素エネルギー,"ブラジルではサトウキビを利用したバイオ燃料が普及している。"
+"南アメリカで見られる、白人とインディオ（先住民）の混血の人々を何というか。",メスチソ,ムラート,サンボ,クレオール,"南米の文化や社会に大きな割合を占める。"
+",正解,誤答,誤答,誤答,解説
+`;
+
+    /* ============================================================
+       プログラム本体（中1用に調整済み）
+       ============================================================ */
+    
+    const CONFIG = {
+        kokugo:  { name: "国語", color: "#ff6b81", data: dataKokugo },
+        math:    { name: "数学", color: "#48dbfb", data: dataMath },
+        english: { name: "英語", color: "#feca57", data: dataEnglish },
+        science: { name: "理科", color: "#1dd1a1", data: dataScience },
+        social:  { name: "社会", color: "#a29bfe", data: dataSocial }
+    };
+
+    let currentSubjectKey = "";
+    let quizQueue = [];
+    let currentQuestionIndex = 0;
+    let sessionScore = 0;
+    let timerInterval;
+    
+    // 【重要】中2用とは別の保存場所を使います
+    let progressData = JSON.parse(localStorage.getItem('studyApp_progress_grade1')) || {
+        kokugo: [], math: [], english: [], science: [], social: []
+    };
+
+    window.onload = () => { updateHomeProgress(); };
+
+    function updateHomeProgress() {
+        for (let key in CONFIG) {
+            const masteredCount = progressData[key] ? progressData[key].length : 0;
+            const total = 50; 
+            const percent = Math.min(100, (masteredCount / total) * 100);
+            document.getElementById(`prog-${key}`).style.width = `${percent}%`;
+            document.getElementById(`text-${key}`).textContent = `${masteredCount}/${total}`;
+        }
+    }
+
+    function startQuiz(key) {
+        currentSubjectKey = key;
+        const conf = CONFIG[key];
+        document.documentElement.style.setProperty('--primary-color', conf.color);
+
+        const allQuestions = parseCSV(conf.data);
+        if(allQuestions.length === 0) { alert("データ貼り忘れ注意！コードを確認してね。"); return; }
+
+        const masteredIds = progressData[key] || [];
+        const unmastered = allQuestions.filter((q, index) => !masteredIds.includes(index));
+        const mastered = allQuestions.filter((q, index) => masteredIds.includes(index));
+
+        let selected = [];
+        shuffleArray(unmastered);
+        shuffleArray(mastered);
+
+        if (unmastered.length >= 5) {
+            selected = unmastered.slice(0, 5);
+        } else {
+            selected = unmastered.concat(mastered.slice(0, 5 - unmastered.length));
+        }
+
+        quizQueue = selected;
+        currentQuestionIndex = 0;
+        sessionScore = 0;
+        showScreen('quiz-screen');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = quizQueue[currentQuestionIndex];
+        document.getElementById('subject-label').textContent = CONFIG[currentSubjectKey].name;
+        document.getElementById('question-count').textContent = `Q. ${currentQuestionIndex + 1}`;
+        document.getElementById('question-text').textContent = q.question;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        let opts = [
+            { text: q.correct, isCorrect: true },
+            { text: q.wrongs[0], isCorrect: false },
+            { text: q.wrongs[1], isCorrect: false },
+            { text: q.wrongs[2], isCorrect: false }
+        ];
+        shuffleArray(opts);
+
+        opts.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt.text;
+            btn.addEventListener('pointerdown', (e) => {}); 
+            btn.onclick = () => checkAnswer(opt.isCorrect, btn, q.originalIndex);
+            container.appendChild(btn);
+        });
+
+        const fb = document.getElementById('feedback');
+        fb.style.opacity = '0';
+        startTimer();
+    }
+
+    function startTimer() {
+        const fill = document.getElementById('timer-fill');
+        let timeLeft = 20;
+        fill.style.width = '100%';
+        fill.style.backgroundColor = CONFIG[currentSubjectKey].color;
+        if (timerInterval) clearInterval(timerInterval);
+        
+        timerInterval = setInterval(() => {
+            timeLeft -= 0.1;
+            fill.style.width = `${(timeLeft / 20) * 100}%`;
+            if (timeLeft <= 5) fill.style.backgroundColor = '#ff6b6b';
+            if (timeLeft <= 0) { clearInterval(timerInterval); handleTimeUp(); }
+        }, 100);
+    }
+
+    function handleTimeUp() {
+        const btns = document.querySelectorAll('.option-btn');
+        const q = quizQueue[currentQuestionIndex];
+        btns.forEach(b => {
+            b.disabled = true;
+            if (b.textContent === q.correct) b.classList.add('correct');
+        });
+        showFeedback(false, true);
+    }
+
+    function checkAnswer(isCorrect, btn, questionId) {
+        clearInterval(timerInterval);
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach(b => b.disabled = true);
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            sessionScore++;
+            saveProgress(questionId);
+            showFeedback(true);
+        } else {
+            btn.classList.add('wrong');
+            const q = quizQueue[currentQuestionIndex];
+            btns.forEach(b => {
+                if (b.textContent === q.correct) b.classList.add('correct');
+            });
+            showFeedback(false);
+        }
+    }
+
+    function showFeedback(isCorrect, isTimeUp=false) {
+        const fb = document.getElementById('feedback');
+        const resultMark = document.getElementById('result-mark');
+        fb.innerHTML = isCorrect ? '<span style="color:#2ecc71">⭕</span>' : '<span style="color:#ff6b6b">❌</span>';
+        fb.style.opacity = '1';
+        
+        resultMark.textContent = isCorrect ? "正解！すごい！" : (isTimeUp ? "時間切れ..." : "ドンマイ！");
+        resultMark.style.color = isCorrect ? "#2ecc71" : "#ff6b6b";
+
+        const q = quizQueue[currentQuestionIndex];
+        document.getElementById('correct-answer-text').textContent = q.correct;
+        document.getElementById('explanation-text').textContent = q.explanation;
+
+        setTimeout(() => {
+            showScreen('explanation-screen');
+            document.getElementById('next-btn').style.background = CONFIG[currentSubjectKey].color;
+        }, 1200);
+    }
+
+    function nextQuestion() {
+        if (checkMilestoneEvent()) return;
+        proceedNext();
+    }
+
+    function proceedNext() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < 5) {
+            showScreen('quiz-screen');
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function saveProgress(id) {
+        if (!progressData[currentSubjectKey].includes(id)) {
+            progressData[currentSubjectKey].push(id);
+            // 中1用のキーで保存
+            localStorage.setItem('studyApp_progress_grade1', JSON.stringify(progressData));
+        }
+    }
+
+    function checkMilestoneEvent() {
+        const currentCount = progressData[currentSubjectKey].length;
+        if (currentCount > 0 && currentCount % 10 === 0 && sessionScore > 0) {
+            showMilestone(currentCount);
+            return true;
+        }
+        return false;
+    }
+
+    function showMilestone(count) {
+        document.getElementById('milestone-subject').textContent = CONFIG[currentSubjectKey].name;
+        document.getElementById('milestone-number').textContent = count;
+        document.getElementById('milestone-overlay').style.display = 'flex';
+    }
+
+    function closeMilestone() {
+        document.getElementById('milestone-overlay').style.display = 'none';
+        proceedNext();
+    }
+
+    function showResult() {
+        document.getElementById('final-score').textContent = `${sessionScore} / 5`;
+        const msg = document.getElementById('score-message');
+        if (sessionScore === 5) {
+            msg.textContent = "全問正解！天才かも！？🎉";
+            msg.style.color = "#f39c12";
+        } else if (sessionScore >= 3) {
+            msg.textContent = "合格！その調子👍";
+            msg.style.color = "#333";
+        } else {
+            msg.textContent = "復習してリベンジしよう🔥";
+            msg.style.color = "#ff6b6b";
+        }
+        document.getElementById('total-mastered-count').textContent = progressData[currentSubjectKey].length;
+        showScreen('result-screen');
+    }
+
+    function goHome() { updateHomeProgress(); showScreen('home-screen'); }
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.getElementById(id).scrollTop = 0;
+    }
+
+    function parseCSV(text) {
+        const lines = text.trim().split(/\r\n|\n/);
+        const questions = [];
+        for (let i = 1; i < lines.length; i++) {
+            if(lines[i].trim() === "") continue;
+            const row = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
+            if (row && row.length >= 6) {
+                const cleanRow = row.map(cell => cell.replace(/^"|"$/g, ''));
+                questions.push({
+                    originalIndex: i - 1,
+                    question: cleanRow[0],
+                    correct: cleanRow[1],
+                    wrongs: [cleanRow[2], cleanRow[3], cleanRow[4]],
+                    explanation: cleanRow[5]
+                });
+            }
+        }
+        return questions;
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function resetProgress() {
+        if(confirm("本当にデータを全部消してもいい？")) {
+            localStorage.removeItem('studyApp_progress_grade1');
+            location.reload();
+        }
+    }
+</script>
+
+</body>
+</html>
